@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Kas — FinStudent UIR</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2 family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <div class="brand">
+                <!-- LOGO DIUBAH MENJADI FS (FINSTUDENT) -->
+                <span class="brand-mark">FS</span>
+                <div>
+                    <h1 class="logo">Buku Kas <span>Mahasiswa</span></h1>
+                    <p class="app-tagline">Catatan arus kas ala struk — biar akhir bulan nggak kaget</p>
+                </div>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Ganti tema" title="Ganti tema">
+                <span id="theme-icon">🌙</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="dashboard-stats">
+            <div class="stat-card card-balance">
+                <div class="stat-head">
+                    <h3>Sisa Saldo</h3>
+                    <span class="stat-icon">🧾</span>
+                </div>
+                <p id="total-saldo" class="stat-number">Rp 0</p>
+                <p class="stat-sub" id="saldo-sub">Belum ada transaksi</p>
+            </div>
+            <div class="stat-card card-income">
+                <div class="stat-head">
+                    <h3>Pemasukan</h3>
+                    <span class="stat-icon">↑</span>
+                </div>
+                <p id="total-pemasukan" class="stat-number text-success">Rp 0</p>
+                <p class="stat-sub" id="income-sub">0 transaksi</p>
+            </div>
+            <div class="stat-card card-expense">
+                <div class="stat-head">
+                    <h3>Pengeluaran</h3>
+                    <span class="stat-icon">↓</span>
+                </div>
+                <p id="total-pengeluaran" class="stat-number text-danger">Rp 0</p>
+                <p class="stat-sub" id="expense-sub">0 transaksi</p>
+            </div>
+        </section>
+
+        <div class="main-layout">
+
+            <aside class="sidebar">
+                <div class="card form-card receipt-edge">
+                    <h2 id="form-title" class="card-title">Catat Transaksi Baru</h2>
+                    <form id="expense-form" novalidate>
+                        <input type="hidden" id="transaction-id">
+
+                        <div class="input-group">
+                            <label for="trans-title">Deskripsi Transaksi</label>
+                            <input type="text" id="trans-title" placeholder="Misal: Kiriman Ortu, Bayar Uang Buku" required>
+                            <span class="field-error" id="err-title"></span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="trans-type">Jenis Transaksi</label>
+                            <div class="segmented" id="type-segmented">
+                                <button type="button" class="segment active" data-value="pemasukan">Pemasukan</button>
+                                <button type="button" class="segment" data-value="pengeluaran">Pengeluaran</button>
+                            </div>
+                            <select id="trans-type" class="d-none">
+                                <option value="pemasukan">Pemasukan (+)</option>
+                                <option value="pengeluaran">Pengeluaran (-)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="trans-category">Kategori</label>
+                            <select id="trans-category" required>
+                                <option value="Kiriman">💰 Kiriman / Beasiswa</option>
+                                <option value="Makanan">🍜 Makanan & Minuman</option>
+                                <option value="Pendidikan">📚 Kebutuhan Kuliah / Print</option>
+                                <option value="Kosan">🏠 Biaya Kos / Kontrakan</option>
+                                <option value="Transportasi">⛽ Bensin / Transportasi</option>
+                                <option value="Hiburan">🎮 Nongkrong / Hiburan</option>
+                                <option value="Lainnya">🗂️ Lain-lain</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="trans-amount">Nominal (Rp)</label>
+                            <input type="number" id="trans-amount" placeholder="Misal: 50000" min="1" required>
+                            <span class="field-error" id="err-amount"></span>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="trans-date">Tanggal</label>
+                            <input type="date" id="trans-date" required>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="btn-submit">Simpan Transaksi</button>
+                            <button type="button" class="btn btn-outline d-none" id="btn-cancel">Batal Edit</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card breakdown-card receipt-edge">
+                    <h2 class="card-title">Rincian Pengeluaran</h2>
+                    <div id="category-breakdown" class="breakdown-list">
+                        <p class="breakdown-empty">Belum ada data pengeluaran.</p>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="content-section">
+
+                <div class="content-header">
+                    <h2 class="section-title">Riwayat Transaksi</h2>
+                    <div class="filter-wrapper">
+                        <input type="text" id="search-box" placeholder="Cari catatan..." class="search-input">
+                        <select id="filter-type" class="filter-select">
+                            <option value="semua">Semua Jenis</option>
+                            <option value="pemasukan">Pemasukan</option>
+                            <option value="pengeluaran">Pengeluaran</option>
+                        </select>
+                        <select id="filter-category" class="filter-select">
+                            <option value="semua">Semua Kategori</option>
+                        </select>
+                        <select id="sort-by" class="filter-select">
+                            <option value="terbaru">Terbaru</option>
+                            <option value="terlama">Terlama</option>
+                            <option value="tertinggi">Nominal Tertinggi</option>
+                            <option value="terendah">Nominal Terendah</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <span id="result-count" class="result-count">0 transaksi</span>
+                    <div class="toolbar-actions">
+                        <button type="button" id="btn-export" class="btn-chip">⬇ Ekspor CSV</button>
+                        <button type="button" id="btn-delete-all" class="btn-chip btn-chip-danger">🗑 Hapus Semua</button>
+                    </div>
+                </div>
+
+                <div class="history-list" id="history-list"></div>
+
+                <div class="empty-state d-none" id="empty-state">
+                    <p class="empty-title">Struk masih kosong</p>
+                    <p>Belum ada riwayat yang cocok. Catat transaksi pertamamu di form sebelah kiri.</p>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+    <div class="modal-overlay d-none" id="confirm-modal">
+        <div class="modal-box">
+            <p class="modal-title" id="confirm-title">Yakin mau hapus?</p>
+            <p class="modal-text" id="confirm-text">Tindakan ini tidak bisa dibatalkan.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" id="confirm-cancel">Batal</button>
+                <button type="button" class="btn btn-danger" id="confirm-ok">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
