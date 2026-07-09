@@ -1,0 +1,612 @@
+/* ==========================================================================
+   1. DESIGN TOKENS (SISTEM WARNA BARU)
+   ========================================================================== */
+:root {
+    /* Base Layout Neutral - Diselaraskan dengan nuansa dingin (cool gray/slate) */
+    --paper: #F6F8FC;            /* Latar belakang notebook yang bersih */
+    --surface: #FFFFFF;          /* Latar kartu/card */
+    --ink: #0F172A;              /* Warna teks utama (Slate 900) */
+    --ink-soft: #57657A;         /* Warna teks sekunder */
+    --rule: #E2E8F0;             /* Garis buku kas */
+    --rule-strong: #CBD5E1;      /* Garis pembatas tebal */
+
+    /* KELOMPOK WARNA PILIHANMU (LIGHT MODE) */
+    --accent: #1B4EF5;           /* Warna Utama / Primary Action (Royal Blue) */
+    --accent-medium: #3874FF;    /* Warna Hover / Interaktif (Medium Blue) */
+    --accent-light: #5996FF;     /* Fokus Ring / Seleksi (Light Blue) */
+    --accent-tint: #F4CEFF;      /* Aksen Highlight Premium (Soft Lavender) */
+    
+    --accent-ink: #FFFFFF;       /* Teks di atas tombol utama */
+    
+    /* Indikator Keuangan Tetap Clean */
+    --income: #10B981;
+    --income-bg: #E6F4EA;
+    --expense: #EF4444;
+    --expense-bg: #FCE8E6;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 24px -12px rgba(15, 23, 42, 0.12);
+
+    --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+}
+
+[data-theme="dark"] {
+    /* Base Layout Neutral (Dark Mode Tech Space) */
+    --paper: #0B0F19;            /* Latar belakang gelap */
+    --surface: #131A2C;          /* Kartu malam */
+    --ink: #F1F5F9;
+    --ink-soft: #94A3B8;
+    --rule: #1E293B;
+    --rule-strong: #334155;
+
+    /* KELOMPOK WARNA PILIHANMU (DARK MODE ADAPTIVE) */
+    --accent: #3874FF;           /* Digeser ke medium agar menyala di layar gelap */
+    --accent-medium: #5996FF;
+    --accent-light: #1B4EF5;
+    --accent-tint: #F4CEFF;      /* Tetap indah sebagai pemanis kontras */
+    
+    --accent-ink: #0B0F19;       /* Teks gelap di atas tombol terang */
+
+    --income: #34D399;
+    --income-bg: #064E3B;
+    --expense: #F87171;
+    --expense-bg: #7F1D1D;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 10px 28px -12px rgba(0, 0, 0, 0.5);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-body);
+}
+
+body {
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 31px,
+        var(--rule) 31px,
+        var(--rule) 32px
+    );
+    color: var(--ink);
+    line-height: 1.5;
+    padding-bottom: 60px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.d-none { display: none !important; }
+.text-success { color: var(--income) !important; }
+.text-danger { color: var(--expense) !important; }
+
+/* Struktur Angka Monospace */
+.stat-number,
+.item-amount,
+#result-count,
+.breakdown-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   2. NAVBAR
+   ========================================================================== */
+.navbar {
+    background-color: var(--surface);
+    border-bottom: 1px dashed var(--rule-strong);
+    padding: 22px 0;
+    margin-bottom: 32px;
+}
+
+.nav-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(56, 116, 255, 0.3);
+}
+
+.logo {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.logo span { color: var(--accent-medium); font-weight: 600; }
+
+.app-tagline {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+.theme-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper);
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: grid;
+    place-items: center;
+    transition: 0.2s;
+}
+
+.theme-toggle:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+/* ==========================================================================
+   3. DASHBOARD STATS
+   ========================================================================== */
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    position: relative;
+    background-color: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px 4px 14px 14px;
+    padding: 20px 22px 22px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Pola gerigi robekan nota kuitansi di bagian atas */
+.receipt-edge,
+.stat-card {
+    background-image: radial-gradient(circle at 6px 0, var(--paper) 5px, transparent 5.5px);
+    background-size: 16px 6px;
+    background-repeat: repeat-x;
+    background-position: top left;
+}
+
+.stat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.stat-card h3 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--ink-soft);
+    font-weight: 700;
+}
+
+.stat-icon { font-size: 1rem; opacity: 0.7; }
+
+.stat-number {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.stat-sub {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin-top: 6px;
+}
+
+.card-balance { border-color: var(--accent-light); }
+.card-balance .stat-number { color: var(--accent); }
+.card-income { border-color: var(--income); border-width: 1px; }
+.card-expense { border-color: var(--expense); border-width: 1px; }
+
+/* ==========================================================================
+   4. LAYOUT & CARDS
+   ========================================================================== */
+.main-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .main-layout { grid-template-columns: 1fr; }
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 20px;
+}
+
+@media (max-width: 900px) {
+    .sidebar { position: static; }
+}
+
+.card {
+    background-color: var(--surface);
+    border-radius: 4px 4px 14px 14px;
+    border: 1px solid var(--rule);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--rule-strong);
+}
+
+.input-group { margin-bottom: 15px; }
+
+.input-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 8px;
+    font-size: 0.92rem;
+    background-color: var(--paper);
+    transition: all 0.15s ease;
+    outline: none;
+    color: var(--ink);
+}
+
+input:focus, select:focus {
+    background-color: var(--surface);
+    border-color: var(--accent-medium);
+    box-shadow: 0 0 0 3px rgba(56, 116, 255, 0.22);
+}
+
+input.field-invalid { border-color: var(--expense); }
+
+.field-error {
+    display: block;
+    min-height: 16px;
+    font-size: 0.74rem;
+    color: var(--expense);
+    margin-top: 4px;
+    font-weight: 600;
+}
+
+/* Segmented control untuk jenis transaksi */
+.segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+}
+
+.segment {
+    border: none;
+    background: transparent;
+    padding: 9px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: 0.15s;
+}
+
+.segment.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+}
+
+.segment[data-value="pemasukan"].active { color: var(--income); }
+.segment[data-value="pengeluaran"].active { color: var(--expense); }
+
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* BUTTONS */
+.btn {
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    border: none;
+}
+
+.btn-primary { background-color: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background-color: var(--accent-medium); transform: translateY(-1px); }
+
+.btn-outline {
+    background-color: transparent;
+    border: 1px solid var(--rule-strong);
+    color: var(--ink-soft);
+}
+
+.btn-outline:hover { background-color: var(--paper); color: var(--ink); }
+
+.btn-danger { background-color: var(--expense); color: #fff; }
+.btn-danger:hover { filter: brightness(0.92); }
+
+/* Breakdown card */
+.breakdown-list { display: flex; flex-direction: column; gap: 12px; }
+.breakdown-empty { font-size: 0.85rem; color: var(--ink-soft); }
+
+.breakdown-row { display: flex; flex-direction: column; gap: 4px; }
+.breakdown-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+.breakdown-value { color: var(--ink-soft); font-weight: 600; }
+.breakdown-track {
+    height: 7px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+}
+.breakdown-fill {
+    height: 100%;
+    background: var(--accent); /* Progress bar pengeluaran menggunakan warna tema */
+    border-radius: 6px 0 0 6px;
+    transition: width 0.4s ease;
+}
+
+/* ==========================================================================
+   5. FILTER & TOOLBAR
+   ========================================================================== */
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.section-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
+
+.filter-wrapper { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.filter-select { width: 150px; background-color: var(--surface); }
+.search-input { width: 200px; background-color: var(--surface); }
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.result-count { font-size: 0.8rem; color: var(--ink-soft); }
+
+.toolbar-actions { display: flex; gap: 8px; }
+
+.btn-chip {
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: 0.15s;
+}
+.btn-chip:hover { border-color: var(--accent); color: var(--accent); background-color: var(--paper); }
+.btn-chip-danger:hover { border-color: var(--expense); color: var(--expense); }
+
+/* ==========================================================================
+   6. TRANSACTION LIST
+   ========================================================================== */
+.history-list { display: flex; flex-direction: column; gap: 10px; }
+
+.transaction-item {
+    background-color: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.18s ease;
+    border-left: 4px solid var(--ink-soft);
+    animation: rowIn 0.25s ease;
+}
+
+@keyframes rowIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.transaction-item:hover {
+    transform: translateX(3px);
+    box-shadow: var(--shadow-md);
+}
+
+.item-pemasukan { border-left-color: var(--income); }
+.item-pengeluaran { border-left-color: var(--accent); } /* Pengeluaran disesuaikan agar menyatu dengan warna utama blue */
+
+.item-details { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.item-title {
+    font-weight: 600;
+    font-size: 0.96rem;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.item-meta { display: flex; gap: 10px; font-size: 0.76rem; color: var(--ink-soft); font-weight: 500; }
+
+.item-badge {
+    background-color: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+}
+
+.item-right { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
+
+.item-amount { font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+
+.item-actions { display: flex; gap: 6px; }
+
+.action-icon-btn {
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: 0.2s;
+}
+
+.btn-edit-icon { background-color: var(--paper); color: var(--ink); border: 1px solid var(--rule); }
+.btn-edit-icon:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-delete-icon { background-color: var(--expense-bg); color: var(--expense); }
+.btn-delete-icon:hover { filter: brightness(0.96); }
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    background-color: var(--surface);
+    border: 2px dashed var(--rule-strong);
+    border-radius: 12px;
+    color: var(--ink-soft);
+}
+
+.empty-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+    font-size: 1.05rem;
+}
+
+/* ==========================================================================
+   7. MODAL & TOAST
+   ========================================================================== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 15, 25, 0.6);
+    display: grid;
+    place-items: center;
+    z-index: 100;
+    padding: 20px;
+}
+
+.modal-box {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 24px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--rule);
+}
+
+.modal-title { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+.modal-text { font-size: 0.88rem; color: var(--ink-soft); margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 10px; }
+.modal-actions .btn { flex: 1; }
+
+.toast-stack {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 200;
+}
+
+.toast {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    animation: toastIn 0.2s ease, toastOut 0.2s ease 2.6s forwards;
+    max-width: 300px;
+}
+
+/* Toast Success menggunakan variasi warna pastel ungu aksenmu */
+.toast.toast-success { background: var(--accent); color: #fff; border-left: 4px solid var(--accent-tint); }
+.toast.toast-danger { background: var(--expense); color: #fff; }
+
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(8px); } }
+
+@media (max-width: 480px) {
+    .toast-stack { left: 16px; right: 16px; }
+    .toast { max-width: none; }
+}
